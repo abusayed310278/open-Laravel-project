@@ -107,7 +107,7 @@
                         </div>
 
                         {{-- Main Product Image Box --}}
-                        <div id="main-img-wrapper" class="relative group bg-[#0a0a0c] rounded-xl aspect-[4/3] sm:aspect-square flex items-center justify-center overflow-hidden cursor-pointer select-none" title="Click for full screen">
+                        <div id="main-img-wrapper" class="relative group bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-xl aspect-[4/3] sm:aspect-square flex items-center justify-center overflow-hidden cursor-pointer select-none" title="Click for full screen">
                             {{-- Fullscreen Button --}}
                             <button
                                 type="button"
@@ -123,10 +123,10 @@
 
                             {{-- Prev/Next Circular Navigation --}}
                             @if ($galleryImages->count() > 1)
-                                <button type="button" class="js-gallery-prev absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-gray-700 flex items-center justify-center shadow-lg transition-all hover:scale-110 active:scale-95 cursor-pointer select-none" aria-label="Previous image">
+                                <button type="button" class="js-gallery-prev absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white border border-gray-200/80 text-gray-700 flex items-center justify-center shadow-md transition-all hover:scale-110 active:scale-95 cursor-pointer select-none" aria-label="Previous image">
                                     <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                                 </button>
-                                <button type="button" class="js-gallery-next absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-gray-700 flex items-center justify-center shadow-lg transition-all hover:scale-110 active:scale-95 cursor-pointer select-none" aria-label="Next image">
+                                <button type="button" class="js-gallery-next absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white border border-gray-200/80 text-gray-700 flex items-center justify-center shadow-md transition-all hover:scale-110 active:scale-95 cursor-pointer select-none" aria-label="Next image">
                                     <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                                 </button>
                             @endif
