@@ -96,4 +96,50 @@ button.qty-btn {
     cursor: pointer !important;
 }
 
+/* Shimmer Loading Skeleton Effect */
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.shimmer-placeholder {
+    background: linear-gradient(
+        90deg,
+        rgba(241, 245, 249, 0.8) 0%,
+        rgba(226, 232, 240, 0.9) 20%,
+        rgba(248, 250, 252, 1) 40%,
+        rgba(226, 232, 240, 0.9) 60%,
+        rgba(241, 245, 249, 0.8) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s infinite ease-in-out;
+}
+
+.dark .shimmer-placeholder {
+    background: linear-gradient(
+        90deg,
+        rgba(30, 41, 59, 0.7) 0%,
+        rgba(51, 65, 85, 0.8) 20%,
+        rgba(71, 85, 105, 0.9) 40%,
+        rgba(51, 65, 85, 0.8) 60%,
+        rgba(30, 41, 59, 0.7) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s infinite ease-in-out;
+}
+
+/* Smooth Image Fade-In on Load */
+.lazy-image {
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+}
+
+.lazy-image.loaded {
+    opacity: 1;
+}
+
 

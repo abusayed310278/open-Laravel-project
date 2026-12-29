@@ -8,6 +8,25 @@
     :root {
         --site-header-height: 140px;
     }
+    @media (max-width: 767px) {
+        [data-hero-viewport].has-hero-overlay {
+            aspect-ratio: auto !important;
+            min-height: 210px;
+        }
+        [data-hero-viewport].has-hero-overlay [data-hero-slide] > a,
+        [data-hero-viewport].has-hero-overlay [data-hero-slide] > div {
+            min-height: 210px;
+        }
+        [data-hero-viewport].has-hero-overlay [data-hero-slide] > a > img,
+        [data-hero-viewport].has-hero-overlay [data-hero-slide] > div > img {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            object-position: right center !important;
+        }
+    }
     @media (min-width: 768px) {
         #home-first-screen {
             height: calc(100dvh - var(--site-header-height, 140px));
@@ -58,23 +77,26 @@
     @endif
 
     @if (feature_enabled('home_hero_section') && $heroSlides->isNotEmpty())
+        @php
+            $hasHeroOverlay = $heroSlides->contains(fn ($s) => (bool) $s->enable_overlay);
+        @endphp
         {{-- HERO SLIDER (admin-managed slides, each linking to a product) --}}
         <section class="w-full bg-white dark:bg-[#0b0f19]" data-hero-slider>
-            <div data-hero-viewport class="relative overflow-hidden w-full" style="aspect-ratio:3.5/1;">
+            <div data-hero-viewport class="relative overflow-hidden w-full {{ $hasHeroOverlay ? 'has-hero-overlay' : '' }}" style="aspect-ratio:3.5/1;">
                 <div data-hero-track style="display:flex;height:100%;transition:transform 700ms ease-in-out;will-change:transform;">
                 @foreach ($heroSlides as $slide)
                     @php $slideUrl = $slide->product ? route('products.show', $slide->product) : null; @endphp
                     <div data-hero-slide style="flex:0 0 100%;min-width:0;height:100%;" class="relative">
                         @if ($slideUrl)
                             <a href="{{ $slideUrl }}" title="{{ $slide->product->title }}" class="block relative w-full h-full group" style="height:100%;">
-                                <img src="{{ $slide->imageUrl() }}" alt="{{ $slide->product->title }}" class="block w-full h-full" style="width:100%;height:100%;object-fit:cover;" {!! $loop->first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"' !!}>
+                                <img src="{{ $slide->imageUrl() }}" alt="{{ $slide->product->title }}" class="block w-full h-full {{ $slide->enable_overlay ? 'absolute inset-0 md:static' : '' }}" style="width:100%;height:100%;object-fit:cover;" {!! $loop->first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"' !!}>
                                 @if ($slide->enable_overlay)
                                     @include('pages.partials.hero-slide-overlay', ['slide' => $slide, 'isLink' => true])
                                 @endif
                             </a>
                         @else
                             <div class="relative w-full h-full" style="height:100%;">
-                                <img src="{{ $slide->imageUrl() }}" alt="{{ config('app.name') }}" class="block w-full h-full" style="width:100%;height:100%;object-fit:cover;" {!! $loop->first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"' !!}>
+                                <img src="{{ $slide->imageUrl() }}" alt="{{ config('app.name') }}" class="block w-full h-full {{ $slide->enable_overlay ? 'absolute inset-0 md:static' : '' }}" style="width:100%;height:100%;object-fit:cover;" {!! $loop->first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"' !!}>
                                 @if ($slide->enable_overlay)
                                     @include('pages.partials.hero-slide-overlay', ['slide' => $slide, 'isLink' => false])
                                 @endif
@@ -85,11 +107,11 @@
                 </div>
 
                 @if ($heroSlides->count() > 1)
-                    <button type="button" data-hero-prev aria-label="Previous slide" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-brand-500 hover:bg-brand-600 shadow text-white flex items-center justify-center cursor-pointer">&larr;</button>
-                    <button type="button" data-hero-next aria-label="Next slide" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-brand-500 hover:bg-brand-600 shadow text-white flex items-center justify-center cursor-pointer">&rarr;</button>
-                    <div class="absolute bottom-3 left-0 right-0 flex justify-center gap-2">
+                    <button type="button" data-hero-prev aria-label="Previous slide" class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-brand-500 hover:bg-brand-600 shadow text-white items-center justify-center cursor-pointer">&larr;</button>
+                    <button type="button" data-hero-next aria-label="Next slide" class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-brand-500 hover:bg-brand-600 shadow text-white items-center justify-center cursor-pointer">&rarr;</button>
+                    <div class="absolute bottom-2 sm:bottom-3 left-0 right-0 z-20 flex justify-center gap-1.5 sm:gap-2">
                         @foreach ($heroSlides as $slide)
-                            <button type="button" data-hero-dot="{{ $loop->index }}" aria-label="Go to slide {{ $loop->iteration }}" class="w-2.5 h-2.5 rounded-full bg-white/70 cursor-pointer"></button>
+                            <button type="button" data-hero-dot="{{ $loop->index }}" aria-label="Go to slide {{ $loop->iteration }}" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/70 cursor-pointer"></button>
                         @endforeach
                     </div>
                 @endif
@@ -113,10 +135,16 @@
                     const viewport = root.querySelector('[data-hero-viewport]');
                     const firstImage = root.querySelector('[data-hero-slide] img');
                     if (viewport) {
-                        if (window.innerWidth < 768 && firstImage && firstImage.naturalWidth && firstImage.naturalHeight) {
-                            viewport.style.aspectRatio = `${firstImage.naturalWidth} / ${firstImage.naturalHeight}`;
-                        } else {
+                        if (window.innerWidth < 768) {
+                            if (viewport.classList.contains('has-hero-overlay')) {
+                                viewport.style.aspectRatio = 'auto';
+                            } else if (firstImage && firstImage.naturalWidth && firstImage.naturalHeight) {
+                                viewport.style.aspectRatio = `${firstImage.naturalWidth} / ${firstImage.naturalHeight}`;
+                            }
+                        } else if (document.getElementById('home-first-screen')) {
                             viewport.style.aspectRatio = 'auto';
+                        } else {
+                            viewport.style.aspectRatio = '3.5 / 1';
                         }
                     }
                 };
@@ -158,6 +186,19 @@
                     root.querySelector('[data-hero-prev]').addEventListener('click', () => { show(index - 1); restart(); });
                     root.querySelector('[data-hero-next]').addEventListener('click', () => { show(index + 1); restart(); });
                     dots.forEach((el) => el.addEventListener('click', () => { show(Number(el.dataset.heroDot)); restart(); }));
+
+                    let touchStartX = 0;
+                    root.addEventListener('touchstart', (e) => {
+                        touchStartX = e.changedTouches[0].clientX;
+                    }, { passive: true });
+                    root.addEventListener('touchend', (e) => {
+                        const dx = e.changedTouches[0].clientX - touchStartX;
+                        if (Math.abs(dx) > 40) {
+                            show(dx < 0 ? index + 1 : index - 1);
+                            restart();
+                        }
+                    }, { passive: true });
+
                     show(0);
                     restart();
                 })();
@@ -266,45 +307,45 @@
                     @php $mediaItems = $b->media_items; @endphp
                     @if (count($mediaItems) > 1)
                         {{-- Multi-Slide Banner (Images + Video with auto-advance on video end) --}}
-                        <div class="banner-slider relative rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border border-gray-100 dark:border-slate-800 bg-gray-900 w-full" style="aspect-ratio: 1024 / 339; min-height: 200px;" data-banner-id="{{ $b->id }}">
+                        <div class="banner-slider relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border border-gray-100 dark:border-slate-800 bg-gray-900 w-full aspect-[1024/339]" data-banner-id="{{ $b->id }}">
                             @if ($b->link)
                                 <a href="{{ $b->link }}" class="absolute inset-0 z-20" aria-label="{{ $b->title }}"></a>
                             @endif
 
-                            <div class="banner-slides-wrapper relative w-full h-full overflow-hidden" style="width: 100%; height: 100%; min-height: 200px;">
+                            <div class="banner-slides-wrapper relative w-full h-full overflow-hidden">
                                 @foreach ($mediaItems as $idx => $item)
-                                    <div class="banner-slide absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out {{ $idx === 0 ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none' }}" style="width: 100%; height: 100%;" data-slide-index="{{ $idx }}" data-slide-type="{{ $item['type'] }}">
+                                    <div class="banner-slide absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out {{ $idx === 0 ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none' }}" data-slide-index="{{ $idx }}" data-slide-type="{{ $item['type'] }}">
                                         @if ($item['type'] === 'video')
-                                            <video src="{{ $item['url'] }}" playsinline muted class="w-full h-full object-cover block" style="width: 100%; height: 100%; object-fit: cover; display: block;" preload="none"></video>
+                                            <video src="{{ $item['url'] }}" playsinline muted class="w-full h-full object-contain md:object-cover block" preload="none"></video>
                                         @else
-                                            <img src="{{ $item['url'] }}" alt="{{ $b->title }}" class="w-full h-full object-cover select-none block" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" decoding="async">
+                                            <img src="{{ $item['url'] }}" alt="{{ $b->title }}" class="w-full h-full object-contain md:object-cover select-none block" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" decoding="async">
                                         @endif
                                     </div>
                                 @endforeach
                             </div>
 
                             {{-- Navigation Dots --}}
-                            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-xs">
+                            <div class="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-xs">
                                 @foreach ($mediaItems as $idx => $item)
-                                    <button type="button" class="banner-dot w-2 h-2 rounded-full transition-all duration-300 {{ $idx === 0 ? 'w-5 bg-white' : 'bg-white/50 hover:bg-white/80' }}" data-dot-index="{{ $idx }}" aria-label="Slide {{ $idx + 1 }}"></button>
+                                    <button type="button" class="banner-dot w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-all duration-300 {{ $idx === 0 ? 'w-4 sm:w-5 bg-white' : 'bg-white/50 hover:bg-white/80' }}" data-dot-index="{{ $idx }}" aria-label="Slide {{ $idx + 1 }}"></button>
                                 @endforeach
                             </div>
 
                             {{-- Prev / Next Arrows on Hover --}}
-                            <button type="button" class="banner-prev absolute left-3 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer shadow-sm" aria-label="Previous Slide">
+                            <button type="button" class="banner-prev hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer shadow-sm" aria-label="Previous Slide">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                             </button>
-                            <button type="button" class="banner-next absolute right-3 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer shadow-sm" aria-label="Next Slide">
+                            <button type="button" class="banner-next hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/40 hover:bg-black/70 text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer shadow-sm" aria-label="Next Slide">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                             </button>
                         </div>
                     @else
                         {{-- Single Item Banner --}}
-                        <a href="{{ $b->link ?: '#' }}" class="block rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group relative border border-gray-100 dark:border-slate-800 bg-gray-900 w-full" style="aspect-ratio: 1024 / 339; min-height: 200px; width: 100%;">
+                        <a href="{{ $b->link ?: '#' }}" class="block rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group relative border border-gray-100 dark:border-slate-800 bg-gray-900 w-full md:aspect-[1024/339]">
                             @if ($b->video_url)
-                                <video src="{{ $b->video_url }}" autoplay loop muted playsinline class="block w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" style="width: 100%; height: 100%; object-fit: cover; display: block;"></video>
+                                <video src="{{ $b->video_url }}" autoplay loop muted playsinline class="block w-full h-auto md:h-full md:object-cover group-hover:scale-[1.02] transition-transform duration-500"></video>
                             @else
-                                <img src="{{ $b->image_url }}" alt="{{ $b->title }}" class="block w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" style="width: 100%; height: 100%; object-fit: cover; display: block;" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
+                                <img src="{{ $b->image_url }}" alt="{{ $b->title }}" class="block w-full h-auto md:h-full md:object-cover group-hover:scale-[1.02] transition-transform duration-500" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
                             @endif
                         </a>
                     @endif
@@ -1083,7 +1124,7 @@
             $isRich = $hasPhone || $hasApp;
         @endphp
         <section class="py-10 max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="relative bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700 rounded-3xl p-8 sm:p-12 shadow-2xs overflow-hidden">
+            <div class="relative bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700 rounded-3xl p-6 sm:p-12 shadow-2xs overflow-hidden">
                 <div @class([
                     'relative items-center',
                     'max-w-2xl mx-auto text-center' => ! $isRich,
@@ -1128,17 +1169,17 @@
                                         $storeButtonBg = '#102c54';
                                     }
                                 @endphp
-                                <div class="w-full flex flex-wrap justify-center lg:justify-center gap-3">
+                                <div class="w-full flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3">
                                     @if (filled($sell['ios_url']))
-                                        <a href="{{ $sell['ios_url'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 text-white rounded-xl px-4 py-2.5 hover:opacity-90 shadow-xs transition-all" style="background-color: {{ $storeButtonBg }};">
-                                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c-.02-2.1 1.72-3.11 1.8-3.16-.98-1.43-2.5-1.63-3.05-1.65-1.3-.13-2.54.77-3.2.77-.66 0-1.67-.75-2.75-.73-1.41.02-2.72.82-3.45 2.08-1.47 2.55-.38 6.32 1.06 8.39.7 1.01 1.54 2.15 2.64 2.11 1.06-.04 1.46-.69 2.74-.69 1.28 0 1.64.69 2.76.67 1.14-.02 1.86-1.03 2.55-2.05.8-1.18 1.13-2.32 1.15-2.38-.03-.01-2.2-.84-2.25-3.36zM14.28 6.43c.58-.71.98-1.69.87-2.67-.84.03-1.86.56-2.46 1.26-.54.62-1.01 1.62-.88 2.58.94.07 1.89-.47 2.47-1.17z"/></svg>
-                                            <span class="text-left leading-tight"><span class="block text-[10px]">{{ $sell['ios_subtitle'] ?: 'Download on the' }}</span><span class="block text-base font-semibold">{{ $sell['ios_title'] ?: 'App Store' }}</span></span>
+                                        <a href="{{ $sell['ios_url'] }}" target="_blank" rel="noopener" class="w-[180px] min-h-[54px] inline-flex items-center justify-start gap-3 text-white rounded-xl px-4 py-2.5 hover:opacity-90 shadow-xs transition-all shrink-0" style="background-color: {{ $storeButtonBg }};">
+                                            <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c-.02-2.1 1.72-3.11 1.8-3.16-.98-1.43-2.5-1.63-3.05-1.65-1.3-.13-2.54.77-3.2.77-.66 0-1.67-.75-2.75-.73-1.41.02-2.72.82-3.45 2.08-1.47 2.55-.38 6.32 1.06 8.39.7 1.01 1.54 2.15 2.64 2.11 1.06-.04 1.46-.69 2.74-.69 1.28 0 1.64.69 2.76.67 1.14-.02 1.86-1.03 2.55-2.05.8-1.18 1.13-2.32 1.15-2.38-.03-.01-2.2-.84-2.25-3.36zM14.28 6.43c.58-.71.98-1.69.87-2.67-.84.03-1.86.56-2.46 1.26-.54.62-1.01 1.62-.88 2.58.94.07 1.89-.47 2.47-1.17z"/></svg>
+                                            <span class="text-left leading-tight whitespace-nowrap"><span class="block text-[10px]">{{ $sell['ios_subtitle'] ?: 'Download on the' }}</span><span class="block text-[15px] font-semibold">{{ $sell['ios_title'] ?: 'App Store' }}</span></span>
                                         </a>
                                     @endif
                                     @if (filled($sell['android_url']))
-                                        <a href="{{ $sell['android_url'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 text-white rounded-xl px-4 py-2.5 hover:opacity-90 shadow-xs transition-all" style="background-color: {{ $storeButtonBg }};">
-                                            <svg class="w-6 h-6" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 2.2c-.2.2-.3.6-.3 1v17.6c0 .4.1.8.3 1l.1.1 9.9-9.9v-.2L3.7 2.1z"/><path fill="#ffce00" d="M16.9 15.4l-3.3-3.3v-.2l3.3-3.3.1.1 3.9 2.2c1.1.6 1.1 1.7 0 2.4l-3.9 2.2z"/><path fill="#ff3a44" d="M17 15.3l-3.4-3.4-10 10c.4.4 1 .4 1.7.1z"/><path fill="#00f076" d="M17 8.5L5.3 1.9c-.7-.4-1.3-.3-1.7.1l10 10z"/></svg>
-                                            <span class="text-left leading-tight"><span class="block text-[10px] uppercase">{{ $sell['android_subtitle'] ?: 'Get it on' }}</span><span class="block text-base font-semibold">{{ $sell['android_title'] ?: 'Google Play' }}</span></span>
+                                        <a href="{{ $sell['android_url'] }}" target="_blank" rel="noopener" class="w-[180px] min-h-[54px] inline-flex items-center justify-start gap-3 text-white rounded-xl px-4 py-2.5 hover:opacity-90 shadow-xs transition-all shrink-0" style="background-color: {{ $storeButtonBg }};">
+                                            <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 2.2c-.2.2-.3.6-.3 1v17.6c0 .4.1.8.3 1l.1.1 9.9-9.9v-.2L3.7 2.1z"/><path fill="#ffce00" d="M16.9 15.4l-3.3-3.3v-.2l3.3-3.3.1.1 3.9 2.2c1.1.6 1.1 1.7 0 2.4l-3.9 2.2z"/><path fill="#ff3a44" d="M17 15.3l-3.4-3.4-10 10c.4.4 1 .4 1.7.1z"/><path fill="#00f076" d="M17 8.5L5.3 1.9c-.7-.4-1.3-.3-1.7.1l10 10z"/></svg>
+                                            <span class="text-left leading-tight whitespace-nowrap"><span class="block text-[10px] uppercase">{{ $sell['android_subtitle'] ?: 'Get it on' }}</span><span class="block text-[15px] font-semibold">{{ $sell['android_title'] ?: 'Google Play' }}</span></span>
                                         </a>
                                     @endif
                                 </div>

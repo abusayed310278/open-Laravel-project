@@ -600,8 +600,29 @@ window.initFileUploads = function initFileUploads() {
     });
 };
 
+window.initLazyImages = function () {
+    document.querySelectorAll('img.lazy-image').forEach((img) => {
+        const handleLoaded = () => {
+            img.classList.add('loaded');
+            if (img.previousElementSibling && img.previousElementSibling.classList.contains('shimmer-placeholder')) {
+                img.previousElementSibling.classList.add('opacity-0');
+            }
+        };
+
+        if (img.complete && img.naturalWidth !== 0) {
+            handleLoaded();
+        } else {
+            img.addEventListener('load', handleLoaded, { once: true });
+        }
+    });
+};
+
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', window.initFileUploads);
+    document.addEventListener('DOMContentLoaded', () => {
+        window.initFileUploads?.();
+        window.initLazyImages?.();
+    });
 } else {
-    window.initFileUploads();
+    window.initFileUploads?.();
+    window.initLazyImages?.();
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Jobs\CleanupExpiredCarts;
+use App\Jobs\ExpireLapsedSubscriptions;
 use App\Jobs\ExpireListings;
 use App\Jobs\ProcessPendingPayouts;
 use App\Jobs\SendSubscriptionExpiryReminders;
@@ -32,7 +33,13 @@ Artisan::command('products:fill-missing-images', function () {
     $this->info("Completed. Added images to {$count} product(s).");
 })->purpose('Ensure every product in the database has at least one valid image');
 
+// 1. Subscription & Listing Lifecycle Sweeps
 Schedule::job(new ExpireListings)->daily();
 Schedule::job(new SendSubscriptionExpiryReminders)->daily();
+Schedule::job(new ExpireLapsedSubscriptions)->daily();
 Schedule::job(new ProcessPendingPayouts)->daily();
 Schedule::job(new CleanupExpiredCarts)->weekly();
+
+// 2. Queue Trigger & Maintenance Heartbeat
+Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
+Schedule::command('queue:prune-failed --hours=48')->daily();

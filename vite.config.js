@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
+import compression from 'vite-plugin-compression';
 
 export default defineConfig({
     plugins: [
@@ -20,6 +21,16 @@ export default defineConfig({
             ],
         }),
         tailwindcss(),
+        compression({
+            algorithm: 'gzip',
+            ext: '.gz',
+            threshold: 1024,
+        }),
+        compression({
+            algorithm: 'brotliCompress',
+            ext: '.br',
+            threshold: 1024,
+        }),
     ],
     server: {
         watch: {

@@ -27,31 +27,31 @@
         }
     </style>
 
-    {{-- Main Navbar (Logo, Search Bar, and Actions on a Single Row) --}}
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3 sm:gap-4 lg:gap-8 relative z-30" style="position: relative; z-index: 30;">
-        <div class="flex items-center gap-2">
+    {{-- Main Navbar (Logo, Search Bar, and Actions; stacks cleanly on mobile) --}}
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-2 gap-y-2.5 md:gap-4 lg:gap-8 relative z-30" style="position: relative; z-index: 30;">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 order-1">
             {{-- Mobile Drawer Toggle Button --}}
-            <button id="drawer-open" type="button" class="lg:hidden p-2 text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition-colors flex-shrink-0" aria-label="Open Mobile Menu">
+            <button id="drawer-open" type="button" class="lg:hidden p-1.5 sm:p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors shrink-0" aria-label="Open Mobile Menu">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
             </button>
 
             {{-- Left: Logo --}}
-            <a href="{{ route('home') }}" class="flex-shrink-0 group">
-                <x-brand-logo />
+            <a href="{{ route('home') }}" class="shrink-0 group">
+                <x-brand-logo imgClass="h-9 sm:h-12 md:h-14 lg:h-16 max-w-[165px] sm:max-w-[240px] md:max-w-[280px]" />
             </a>
         </div>
 
-        {{-- Center: Animated Search Bar --}}
-        <div class="flex-1 max-w-xl lg:max-w-2xl mx-1 sm:mx-4">
+        {{-- Center: Animated Search Bar (full width second row on mobile) --}}
+        <div class="w-full md:w-auto md:flex-1 md:max-w-xl lg:max-w-2xl md:mx-4 order-3 md:order-2">
             <x-animated-search />
         </div>
 
         {{-- Right: Actions & Start Selling --}}
-        <div class="flex items-center gap-2.5 sm:gap-4 lg:gap-5 flex-shrink-0">
-            {{-- Compare (text appears on hover) --}}
-            <a href="{{ route('compare') }}" data-site-compare-link class="relative inline-flex items-center text-gray-700 hover:text-gray-950 dark:text-gray-300 dark:hover:text-white transition-colors p-1.5 rounded-lg hover:bg-gray-100/80 dark:hover:bg-slate-800/80 group cursor-pointer" title="Compare">
+        <div class="flex items-center gap-1 sm:gap-3 lg:gap-5 shrink-0 order-2 md:order-3">
+            {{-- Compare (hidden on extra-small mobile to keep top bar uncluttered) --}}
+            <a href="{{ route('compare') }}" data-site-compare-link class="relative hidden sm:inline-flex items-center text-gray-700 hover:text-gray-950 dark:text-gray-300 dark:hover:text-white transition-colors p-1.5 rounded-lg hover:bg-gray-100/80 dark:hover:bg-slate-800/80 group cursor-pointer" title="Compare">
                 <div class="relative flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5 text-gray-700 group-hover:text-amber-500 dark:text-gray-300 dark:group-hover:text-amber-400 transition-colors shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
@@ -133,8 +133,8 @@
                 </a>
             @endauth
 
-            {{-- Start Selling Button --}}
-            <a href="{{ auth()->check() ? route('saler.products.create') : route('register') }}" class="header-start-selling-btn text-xs sm:text-sm font-bold px-3 sm:px-6 py-2 sm:py-2.5 rounded-lg shadow-xs hover:shadow-sm transition-all flex items-center gap-1.5 flex-shrink-0">
+            {{-- Start Selling Button (available in mobile drawer on extra-small screens) --}}
+            <a href="{{ auth()->check() ? route('saler.products.create') : route('register') }}" class="header-start-selling-btn hidden sm:flex text-xs sm:text-sm font-bold px-3 sm:px-6 py-2 sm:py-2.5 rounded-lg shadow-xs hover:shadow-sm transition-all items-center gap-1.5 shrink-0">
                 <span class="whitespace-nowrap">Start Selling</span>
             </a>
         </div>
@@ -270,7 +270,7 @@
 
     {{-- Horizontal Category Navigation Bar (Responsive based on Device Width) --}}
     <div class="border-t border-gray-100 dark:border-slate-800 bg-white dark:bg-[#0f172a] relative z-20 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-2 sm:gap-4 md:gap-6 lg:gap-8 min-h-[42px]">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between sm:justify-center gap-1 sm:gap-4 md:gap-6 lg:gap-8 min-h-[42px]">
             @php
                 $dbCategories = \App\Models\Category::cachedTree();
                 if ($dbCategories->isNotEmpty()) {
@@ -770,7 +770,7 @@
                         <div class="relative nav-item-group flex-shrink-0 js-nav-category-item" data-index="{{ $index }}">
                             {{-- Top Menu Item --}}
                             @if ($isDeals)
-                                <a href="{{ $url }}" class="relative py-2.5 px-3 sm:px-3.5 inline-flex items-center gap-1.5 text-[13px] sm:text-[13.5px] font-bold text-red-600 hover:text-red-700 transition-colors whitespace-nowrap group">
+                                <a href="{{ $url }}" class="relative py-2.5 px-2 sm:px-3.5 inline-flex items-center gap-1.5 text-[12px] sm:text-[13.5px] font-bold text-red-600 hover:text-red-700 transition-colors whitespace-nowrap group">
                                     <svg class="w-3.5 h-3.5 text-red-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" />
                                         <line x1="7" y1="7" x2="7.01" y2="7" />
@@ -779,7 +779,7 @@
                                     <span class="absolute bottom-0 left-0 w-full h-[2.5px] {{ $isActive ? 'bg-red-600' : 'bg-transparent group-hover:bg-red-600' }} transition-all duration-150"></span>
                                 </a>
                             @else
-                                <a href="{{ $url }}" class="relative py-2.5 px-3 sm:px-3.5 inline-flex items-center text-[13px] sm:text-[13.5px] font-semibold {{ $isActive ? 'text-gray-950 dark:text-white font-bold' : 'text-gray-800 dark:text-gray-200 hover:text-gray-950 dark:hover:text-white' }} transition-colors whitespace-nowrap group">
+                                <a href="{{ $url }}" class="relative py-2.5 px-2 sm:px-3.5 inline-flex items-center text-[12px] sm:text-[13.5px] font-semibold {{ $isActive ? 'text-gray-950 dark:text-white font-bold' : 'text-gray-800 dark:text-gray-200 hover:text-gray-950 dark:hover:text-white' }} transition-colors whitespace-nowrap group">
                                     <span>{{ $navItem['name'] }}</span>
                                     <span class="absolute bottom-0 left-0 w-full h-[2.5px] {{ $isActive ? 'bg-gray-900 dark:bg-brand-400' : 'bg-transparent group-hover:bg-gray-900 dark:group-hover:bg-brand-400' }} transition-all duration-150"></span>
                                 </a>
