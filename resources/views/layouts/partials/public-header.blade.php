@@ -270,7 +270,7 @@
 
     {{-- Horizontal Category Navigation Bar (Responsive based on Device Width) --}}
     <div class="border-t border-gray-100 dark:border-slate-800 bg-white dark:bg-[#0f172a] relative z-20 shadow-xs">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between sm:justify-center gap-1 sm:gap-4 md:gap-6 lg:gap-8 min-h-[42px]">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-center gap-1 sm:gap-4 md:gap-6 lg:gap-8 min-h-[42px]">
             @php
                 $dbCategories = \App\Models\Category::cachedTree();
                 if ($dbCategories->isNotEmpty()) {
